@@ -1,0 +1,14 @@
+-- Add event_id column with default value
+ALTER TABLE guests ADD COLUMN event_id INTEGER DEFAULT 1;
+
+-- Create default event (if it doesn't exist)
+INSERT INTO events (id, title, description, location, event_date, created_at) 
+VALUES (1, 'Default Event', 'Our Upcoming Event', 'Grand Ballroom, Downtown Convention Center', NOW(), NOW())
+ON CONFLICT (id) DO NOTHING;
+
+-- Create foreign key constraint
+ALTER TABLE guests ADD CONSTRAINT fk_guests_event_id
+FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE;
+
+-- Create index for faster queries
+CREATE INDEX IF NOT EXISTS idx_guests_event_id ON guests(event_id);
